@@ -1,3 +1,4 @@
+
 /*
  * File: department_test.cpp
  * Purpose: Tests the DepartmentTree module.
@@ -7,6 +8,7 @@
 #include "DepartmentTree.h"
 
 #include <iostream>
+#include <string>
 
 using namespace std;
 
@@ -38,14 +40,29 @@ int main()
     DepartmentNode* result =
         tree.searchDepartment("computer science");
 
-    if (result != nullptr)
+    if (result != nullptr && result->name == "Computer Science")
     {
-        cout << "Found: " << result->name << "\n";
+        cout << "[PASS] Case-insensitive department search\n";
     }
     else
     {
-        cout << "Department not found.\n";
+        cout << "[FAIL] Case-insensitive department search\n";
+    }
+
+    cout << "\n===== INVALID SEARCH TEST =====\n";
+
+    DepartmentNode* missing =
+        tree.searchDepartment("department does not exist");
+
+    if (missing == nullptr)
+    {
+        cout << "[PASS] Nonexistent department search\n";
+    }
+    else
+    {
+        cout << "[FAIL] Nonexistent department search\n";
     }
 
     return 0;
 }
+
