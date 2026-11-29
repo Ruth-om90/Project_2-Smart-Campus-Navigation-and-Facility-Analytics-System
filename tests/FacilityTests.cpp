@@ -138,4 +138,10 @@ int main()
     printFacilityCategoryReport(loaded, categoryReport);
     assert(categoryReport.str().find("Library: 2") != std::string::npos);
     assert(categoryReport.str().find("Total: 2") != std::string::npos);
+
+    FacilityHashTable emptyFacilities;
+    std::ostringstream emptyCategoryReport;
+    printFacilityCategoryReport(emptyFacilities, emptyCategoryReport);
+    assert(emptyCategoryReport.str().find("No facilities available.") != std::string::npos);
+    assert(emptyCategoryReport.str().find("Total: 0") != std::string::npos);
 }
