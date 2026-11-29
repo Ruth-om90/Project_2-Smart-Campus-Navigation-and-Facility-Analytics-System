@@ -12,7 +12,7 @@
 #include <sstream>
 #include <queue>
 #include <cctype>
-#include <algorithm>
+#include <string>
 
 using namespace std;
 
@@ -66,7 +66,7 @@ DepartmentTree::DepartmentTree()
     root = nullptr;
 }
 
-// Releases all tree nodes.
+// Releases all dynamically allocated tree nodes.
 DepartmentTree::~DepartmentTree()
 {
     deleteTree(root);
@@ -161,6 +161,13 @@ bool DepartmentTree::addDepartment(
     // The first department becomes the root.
     if (root == nullptr)
     {
+        if (!cleanParent.empty() &&
+            normalize(cleanParent) != "NONE")
+        {
+            cout << "Error: The root department cannot have a parent.\n";
+            return false;
+        }
+
         root = new DepartmentNode(cleanName);
 
         cout << "Root department added: "
@@ -169,10 +176,11 @@ bool DepartmentTree::addDepartment(
         return true;
     }
 
-    // Existing trees require a parent.
-    if (cleanParent.empty())
+    // Existing trees require a valid parent.
+    if (cleanParent.empty() ||
+        normalize(cleanParent) == "NONE")
     {
-        cout << "Error: A parent department is required.\n";
+        cout << "Error: A valid parent department is required.\n";
         return false;
     }
 
@@ -184,7 +192,6 @@ bool DepartmentTree::addDepartment(
     {
         cout << "Error: Unknown parent department: "
              << cleanParent << "\n";
-
         return false;
     }
 
@@ -226,7 +233,7 @@ void DepartmentTree::loadFromFile(const string& filename)
     {
         lineNumber++;
 
-        // Remove whitespace, including Windows carriage returns.
+        // Remove surrounding whitespace and Windows carriage returns.
         line = trim(line);
 
         // Ignore blank lines.
@@ -241,15 +248,11 @@ void DepartmentTree::loadFromFile(const string& filename)
             continue;
         }
 
-        // Split the line using the | delimiter.
-        string departmentName;
-        string parentName;
-        string extraField;
+        // Find the field delimiter.
+        size_t delimiter = line.find('|');
 
-        stringstream stream(line);
-
-        if (!getline(stream, departmentName, '|') ||
-            !getline(stream, parentName, '|'))
+        // Reject records without a delimiter.
+        if (delimiter == string::npos)
         {
             cout << "Warning: " << filename
                  << ", line " << lineNumber
@@ -259,8 +262,8 @@ void DepartmentTree::loadFromFile(const string& filename)
             continue;
         }
 
-        // Detect extra fields.
-        if (getline(stream, extraField, '|'))
+        // Reject records containing additional delimiters.
+        if (line.find('|', delimiter + 1) != string::npos)
         {
             cout << "Warning: " << filename
                  << ", line " << lineNumber
@@ -270,8 +273,12 @@ void DepartmentTree::loadFromFile(const string& filename)
             continue;
         }
 
-        departmentName = trim(departmentName);
-        parentName = trim(parentName);
+        // Extract the department and parent names.
+        string departmentName =
+            trim(line.substr(0, delimiter));
+
+        string parentName =
+            trim(line.substr(delimiter + 1));
 
         // Reject empty required fields.
         if (departmentName.empty() || parentName.empty())
@@ -279,6 +286,18 @@ void DepartmentTree::loadFromFile(const string& filename)
             cout << "Warning: " << filename
                  << ", line " << lineNumber
                  << ": Empty required field.\n";
+
+            rejected++;
+            continue;
+        }
+
+        // Reject duplicate department names.
+        if (searchDepartment(departmentName) != nullptr)
+        {
+            cout << "Warning: " << filename
+                 << ", line " << lineNumber
+                 << ": Duplicate department name: "
+                 << departmentName << "\n";
 
             rejected++;
             continue;
@@ -297,15 +316,9 @@ void DepartmentTree::loadFromFile(const string& filename)
                 continue;
             }
 
-            if (addDepartment(departmentName, ""))
-            {
-                accepted++;
-            }
-            else
-            {
-                rejected++;
-            }
+            root = new DepartmentNode(departmentName);
 
+            accepted++;
             continue;
         }
 
@@ -320,8 +333,11 @@ void DepartmentTree::loadFromFile(const string& filename)
             continue;
         }
 
-        // The parent must already exist.
-        if (searchDepartment(parentName) == nullptr)
+        // The parent must already exist in the tree.
+        DepartmentNode* parentNode =
+            searchDepartment(parentName);
+
+        if (parentNode == nullptr)
         {
             cout << "Warning: " << filename
                  << ", line " << lineNumber
@@ -332,19 +348,18 @@ void DepartmentTree::loadFromFile(const string& filename)
             continue;
         }
 
-        // Add the department.
-        if (addDepartment(departmentName, parentName))
-        {
-            accepted++;
-        }
-        else
-        {
-            rejected++;
-        }
+        // Create and attach the new department.
+        DepartmentNode* newNode =
+            new DepartmentNode(departmentName, parentNode);
+
+        parentNode->children.push_back(newNode);
+
+        accepted++;
     }
 
     inputFile.close();
 
+    // Display loading summary.
     cout << filename << ": "
          << accepted << " accepted, "
          << rejected << " rejected\n";
@@ -373,7 +388,7 @@ void DepartmentTree::displayPreorderIndented(
     }
 }
 
-// Displays the entire hierarchy.
+// Displays the entire department hierarchy.
 void DepartmentTree::displayHierarchy() const
 {
     if (root == nullptr)
@@ -382,12 +397,13 @@ void DepartmentTree::displayHierarchy() const
         return;
     }
 
+    cout << "\nDepartment Hierarchy\n";
+
     displayPreorderIndented(root, 0);
 }
 
 // Preorder traversal: parent before children.
-void DepartmentTree::preorder(
-    DepartmentNode* current) const
+void DepartmentTree::preorder(DepartmentNode* current) const
 {
     if (current == nullptr)
     {
@@ -411,13 +427,15 @@ void DepartmentTree::preorderTraversal() const
         return;
     }
 
+    cout << "\nPreorder Traversal:\n";
+
     preorder(root);
+
     cout << "\n";
 }
 
 // Postorder traversal: children before parent.
-void DepartmentTree::postorder(
-    DepartmentNode* current) const
+void DepartmentTree::postorder(DepartmentNode* current) const
 {
     if (current == nullptr)
     {
@@ -441,7 +459,10 @@ void DepartmentTree::postorderTraversal() const
         return;
     }
 
+    cout << "\nPostorder Traversal:\n";
+
     postorder(root);
+
     cout << "\n";
 }
 
@@ -453,6 +474,8 @@ void DepartmentTree::levelOrderTraversal() const
         cout << "No departments are loaded.\n";
         return;
     }
+
+    cout << "\nLevel-Order Traversal:\n";
 
     queue<DepartmentNode*> departmentQueue;
 
@@ -524,11 +547,13 @@ int DepartmentTree::countLeaves(
 int DepartmentTree::calculateHeight(
     DepartmentNode* current) const
 {
+    // An empty tree has height -1 internally.
     if (current == nullptr)
     {
         return -1;
     }
 
+    // A leaf has height 0.
     int maximumHeight = -1;
 
     for (DepartmentNode* child : current->children)
@@ -544,18 +569,20 @@ int DepartmentTree::calculateHeight(
     return maximumHeight + 1;
 }
 
-// Displays tree statistics.
+// Displays department tree statistics.
 void DepartmentTree::displayStatistics() const
 {
     if (root == nullptr)
     {
-        cout << "No departments are loaded.\n";
+        cout << "\nDepartment Statistics\n";
         cout << "Total departments: 0\n";
         cout << "Leaf departments: 0\n";
         cout << "Tree height: N/A\n";
 
         return;
     }
+
+    cout << "\nDepartment Statistics\n";
 
     cout << "Total departments: "
          << countDepartments(root) << "\n";
