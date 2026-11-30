@@ -61,6 +61,8 @@ Owned modules: Department tree and traversals
 - Added tests/department_test.cpp to load department data and exercise
   hierarchy display, traversals, statistics, and case-insensitive search.
 - Documented department tree test results in test_results.txt.
+- Documented the Department Tree architecture, data structure design, insertion and searching logic, file-loading process, traversal algorithms, statistics calculations, and memory management in the project design documentation.
+- Used a sample university hierarchy containing seven departments to verify the expected structure, including four leaf departments and a tree height of two.
 
 Shared work:
 - Maintained the GitHub repository and project documentation.
