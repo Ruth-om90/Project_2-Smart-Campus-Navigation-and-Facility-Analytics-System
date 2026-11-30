@@ -8,6 +8,13 @@
 
 namespace
 {
+enum class RequiredLineStatus
+{
+    Value,
+    Empty,
+    EndOfInput
+};
+
 bool readMenuChoice(
     const std::string& prompt,
     int minimum,
@@ -41,24 +48,24 @@ bool readMenuChoice(
     return true;
 }
 
-bool readRequiredLine(const std::string& prompt, std::string& value)
+RequiredLineStatus readRequiredLine(
+    const std::string& prompt,
+    std::string& value)
 {
-    while (true)
+    std::cout << prompt;
+    if (!std::getline(std::cin, value))
     {
-        std::cout << prompt;
-        if (!std::getline(std::cin, value))
-        {
-            return false;
-        }
-
-        value = trimWhitespace(value);
-        if (!value.empty())
-        {
-            return true;
-        }
-
-        std::cout << "Input cannot be empty.\n";
+        return RequiredLineStatus::EndOfInput;
     }
+
+    value = trimWhitespace(value);
+    if (value.empty())
+    {
+        std::cout << "Input cannot be empty.\n";
+        return RequiredLineStatus::Empty;
+    }
+
+    return RequiredLineStatus::Value;
 }
 
 }
@@ -106,9 +113,14 @@ void displayMenu(
         case 2:
         {
             std::string id;
-            if (!readRequiredLine("Facility ID: ", id))
+            const RequiredLineStatus status = readRequiredLine("Facility ID: ", id);
+            if (status == RequiredLineStatus::EndOfInput)
             {
                 return;
+            }
+            if (status == RequiredLineStatus::Empty)
+            {
+                break;
             }
             const FacilityLookupResult result = facilities.lookup(id);
             if (result.status == FacilityLookupStatus::Found && result.facility != 0)
@@ -131,9 +143,14 @@ void displayMenu(
         case 3:
         {
             std::string name;
-            if (!readRequiredLine("Facility name: ", name))
+            const RequiredLineStatus status = readRequiredLine("Facility name: ", name);
+            if (status == RequiredLineStatus::EndOfInput)
             {
                 return;
+            }
+            if (status == RequiredLineStatus::Empty)
+            {
+                break;
             }
             searchFacilitiesByName(facilities, name, std::cout);
             break;
@@ -141,9 +158,14 @@ void displayMenu(
         case 4:
         {
             std::string category;
-            if (!readRequiredLine("Facility category: ", category))
+            const RequiredLineStatus status = readRequiredLine("Facility category: ", category);
+            if (status == RequiredLineStatus::EndOfInput)
             {
                 return;
+            }
+            if (status == RequiredLineStatus::Empty)
+            {
+                break;
             }
             searchFacilitiesByCategory(facilities, category, std::cout);
             break;
@@ -157,9 +179,14 @@ void displayMenu(
         case 7:
         {
             std::string start;
-            if (!readRequiredLine("Starting building: ", start))
+            const RequiredLineStatus status = readRequiredLine("Starting building: ", start);
+            if (status == RequiredLineStatus::EndOfInput)
             {
                 return;
+            }
+            if (status == RequiredLineStatus::Empty)
+            {
+                break;
             }
             graph.BFS(start);
             break;
@@ -168,10 +195,23 @@ void displayMenu(
         {
             std::string start;
             std::string destination;
-            if (!readRequiredLine("Starting building: ", start) ||
-                !readRequiredLine("Destination building: ", destination))
+            RequiredLineStatus status = readRequiredLine("Starting building: ", start);
+            if (status == RequiredLineStatus::EndOfInput)
             {
                 return;
+            }
+            if (status == RequiredLineStatus::Empty)
+            {
+                break;
+            }
+            status = readRequiredLine("Destination building: ", destination);
+            if (status == RequiredLineStatus::EndOfInput)
+            {
+                return;
+            }
+            if (status == RequiredLineStatus::Empty)
+            {
+                break;
             }
             graph.shortestPath(start, destination);
             break;
@@ -179,15 +219,27 @@ void displayMenu(
         case 9:
         {
             std::string name;
-            if (!readRequiredLine("New department name: ", name))
+            RequiredLineStatus status = readRequiredLine("New department name: ", name);
+            if (status == RequiredLineStatus::EndOfInput)
             {
                 return;
             }
-            std::string parent;
-            if (!departments.isEmpty() &&
-                !readRequiredLine("Parent department name: ", parent))
+            if (status == RequiredLineStatus::Empty)
             {
-                return;
+                break;
+            }
+            std::string parent;
+            if (!departments.isEmpty())
+            {
+                status = readRequiredLine("Parent department name: ", parent);
+                if (status == RequiredLineStatus::EndOfInput)
+                {
+                    return;
+                }
+                if (status == RequiredLineStatus::Empty)
+                {
+                    break;
+                }
             }
             departments.addDepartment(name, parent);
             break;
@@ -195,9 +247,14 @@ void displayMenu(
         case 10:
         {
             std::string name;
-            if (!readRequiredLine("Department name: ", name))
+            const RequiredLineStatus status = readRequiredLine("Department name: ", name);
+            if (status == RequiredLineStatus::EndOfInput)
             {
                 return;
+            }
+            if (status == RequiredLineStatus::Empty)
+            {
+                break;
             }
             const DepartmentNode* department = departments.searchDepartment(name);
             if (department == 0)

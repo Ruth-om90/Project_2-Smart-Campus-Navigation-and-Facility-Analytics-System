@@ -60,12 +60,13 @@ Ruth Omoyi facility module checks
 Ruth Omoyi menu module checks
 
 1. Description: Final menu navigation and invalid-choice handling
-   Input: Run the menu test with a nonnumeric choice, then exercise all 17 Final
-   menu options using scripted input and exit with option 0.
-   Expected: Invalid choices display a validation message for the range 0 to
-   17, all required operations remain reachable, and option 0 exits cleanly.
-   Actual: The invalid choice was reported, all Final menu options were
-   dispatched, and end-of-input or option 0 ended the menu without a loop.
+  Input: Run the menu test with a nonnumeric choice and a blank facility-name
+  prompt, then exercise all 17 Final menu options and exit with option 0.
+  Expected: Invalid choices display a validation message for the range 0 to
+  17; a blank name reports an error and returns to the menu; all required
+  operations remain reachable and option 0 exits cleanly.
+  Actual: Invalid and blank inputs were reported, the next menu choice worked,
+  all Final menu options were dispatched, and option 0 exited cleanly.
    Result: PASS
 
 2. Description: Campus navigation menu actions

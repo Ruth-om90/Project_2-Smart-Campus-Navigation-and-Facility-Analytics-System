@@ -67,6 +67,8 @@ void testAllMenuSections()
         "2\n"
         "f001\n"
         "3\n"
+        "\n"
+        "3\n"
         " main reading room \n"
         "4\n"
         " library \n"
@@ -95,6 +97,7 @@ void testAllMenuSections()
         departments);
 
     assert(contains(output, "Invalid choice. Enter a number from 0 to 17."));
+    assert(contains(output, "Input cannot be empty."));
     assert(contains(output, "1. View all facilities"));
     assert(contains(output, "17. Graph connectivity report"));
     assert(contains(output, "Found: Main Reading Room"));
