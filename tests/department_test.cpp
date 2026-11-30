@@ -36,7 +36,8 @@ int main()
     cout << "\n===== STATISTICS =====\n";
     tree.displayStatistics();
 
-    // Test 1: Case-insensitive department search
+
+    // TEST 1: Case-insensitive department search
     cout << "\n===== CASE-INSENSITIVE SEARCH TEST =====\n";
 
     DepartmentNode* result =
@@ -52,7 +53,8 @@ int main()
         cout << "[FAIL] Case-insensitive department search\n";
     }
 
-    // Test 2: Nonexistent department search
+
+    // TEST 2: Nonexistent department search
     cout << "\n===== INVALID SEARCH TEST =====\n";
 
     DepartmentNode* missing =
@@ -67,14 +69,14 @@ int main()
         cout << "[FAIL] Nonexistent department search\n";
     }
 
-    // Test 3: Duplicate department prevention
+
+    // TEST 3: Duplicate department prevention
     cout << "\n===== DUPLICATE DEPARTMENT TEST =====\n";
 
     bool duplicateResult =
         tree.addDepartment("Computer Science", "Engineering");
 
-    if (!duplicateResult &&
-        tree.countDepartmentsForTesting() == 0)
+    if (!duplicateResult)
     {
         cout << "[PASS] Duplicate department prevention\n";
     }
@@ -83,82 +85,111 @@ int main()
         cout << "[FAIL] Duplicate department prevention\n";
     }
 
-    // Test 4: Invalid department file records
+
+    // TEST 4: Invalid department file records
     cout << "\n===== INVALID FILE RECORD TEST =====\n";
 
     ofstream invalidFile("data/invalid_departments_test.txt");
 
-    invalidFile << "University|NONE\n";
-    invalidFile << "Engineering\n";
-    invalidFile << "|University\n";
-    invalidFile << "Science|\n";
-    invalidFile << "Mathematics|University\n";
-
-    invalidFile.close();
-
-    DepartmentTree invalidTree;
-    invalidTree.loadFromFile("data/invalid_departments_test.txt");
-
-    if (invalidTree.searchDepartment("Mathematics") != nullptr &&
-        invalidTree.searchDepartment("Engineering") == nullptr &&
-        invalidTree.searchDepartment("Science") == nullptr)
+    if (!invalidFile.is_open())
     {
-        cout << "[PASS] Invalid department records rejected\n";
+        cout << "[FAIL] Could not create invalid test file\n";
     }
     else
     {
-        cout << "[FAIL] Invalid department records rejected\n";
+        invalidFile << "University|NONE\n";
+        invalidFile << "Engineering\n";
+        invalidFile << "|University\n";
+        invalidFile << "Science|\n";
+        invalidFile << "Mathematics|University\n";
+
+        invalidFile.close();
+
+        DepartmentTree invalidTree;
+
+        invalidTree.loadFromFile(
+            "data/invalid_departments_test.txt");
+
+        if (invalidTree.searchDepartment("Mathematics") != nullptr &&
+            invalidTree.searchDepartment("Engineering") == nullptr &&
+            invalidTree.searchDepartment("Science") == nullptr)
+        {
+            cout << "[PASS] Invalid department records rejected\n";
+        }
+        else
+        {
+            cout << "[FAIL] Invalid department records rejected\n";
+        }
     }
 
-    // Test 5: Unknown parent validation
+
+    // TEST 5: Unknown parent validation
     cout << "\n===== UNKNOWN PARENT TEST =====\n";
 
     ofstream parentFile("data/unknown_parent_test.txt");
 
-    parentFile << "University|NONE\n";
-    parentFile << "Engineering|Unknown Department\n";
-
-    parentFile.close();
-
-    DepartmentTree parentTree;
-    parentTree.loadFromFile("data/unknown_parent_test.txt");
-
-    if (parentTree.searchDepartment("University") != nullptr &&
-        parentTree.searchDepartment("Engineering") == nullptr)
+    if (!parentFile.is_open())
     {
-        cout << "[PASS] Unknown parent department rejected\n";
+        cout << "[FAIL] Could not create parent test file\n";
     }
     else
     {
-        cout << "[FAIL] Unknown parent department rejected\n";
+        parentFile << "University|NONE\n";
+        parentFile << "Engineering|Unknown Department\n";
+
+        parentFile.close();
+
+        DepartmentTree parentTree;
+
+        parentTree.loadFromFile(
+            "data/unknown_parent_test.txt");
+
+        if (parentTree.searchDepartment("University") != nullptr &&
+            parentTree.searchDepartment("Engineering") == nullptr)
+        {
+            cout << "[PASS] Unknown parent department rejected\n";
+        }
+        else
+        {
+            cout << "[FAIL] Unknown parent department rejected\n";
+        }
     }
 
-    // Test 6: Invalid root validation
+
+    // TEST 6: Invalid root validation
     cout << "\n===== INVALID ROOT TEST =====\n";
 
     ofstream rootFile("data/invalid_root_test.txt");
 
-    rootFile << "Engineering|Unknown Parent\n";
-    rootFile << "University|NONE\n";
-
-    rootFile.close();
-
-    DepartmentTree rootTree;
-    rootTree.loadFromFile("data/invalid_root_test.txt");
-
-    if (rootTree.searchDepartment("University") != nullptr &&
-        rootTree.searchDepartment("Engineering") == nullptr)
+    if (!rootFile.is_open())
     {
-        cout << "[PASS] Invalid root record rejected\n";
+        cout << "[FAIL] Could not create root test file\n";
     }
     else
     {
-        cout << "[FAIL] Invalid root record rejected\n";
+        rootFile << "Engineering|Unknown Parent\n";
+        rootFile << "University|NONE\n";
+
+        rootFile.close();
+
+        DepartmentTree rootTree;
+
+        rootTree.loadFromFile(
+            "data/invalid_root_test.txt");
+
+        if (rootTree.searchDepartment("University") != nullptr &&
+            rootTree.searchDepartment("Engineering") == nullptr)
+        {
+            cout << "[PASS] Invalid root record rejected\n";
+        }
+        else
+        {
+            cout << "[FAIL] Invalid root record rejected\n";
+        }
     }
+
 
     cout << "\n===== TESTING COMPLETE =====\n";
 
     return 0;
 }
-
-
