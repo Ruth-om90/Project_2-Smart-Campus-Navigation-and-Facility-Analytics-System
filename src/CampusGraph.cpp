@@ -202,6 +202,9 @@ int CampusGraph::getConnectionCount() const {
 }
 
 void CampusGraph::displayDegrees() const {
+    cout << "\nTotal Buildings: " << getBuildingCount() << endl;
+    cout << "Total Connections: " << getConnectionCount() << endl;
+
     cout << "\nBuilding Degrees:\n";
 
     for (size_t i = 0; i < buildings.size(); i++) {
@@ -209,7 +212,6 @@ void CampusGraph::displayDegrees() const {
              << adjacencyList[i].size() << endl;
     }
 }
-
 
 bool CampusGraph::loadBuildings(const string& filename) {
     ifstream file(filename);
@@ -412,7 +414,9 @@ void CampusGraph::connectivityReport() const {
     }
 
     cout << "\nHighest Degree Buildings:\n";
-
+    if (buildings.empty()) {
+        cout << "None" << endl;
+    }
     for (size_t i = 0; i < buildings.size(); i++) {
         if (adjacencyList[i].size() == highestDegree) {
             cout << buildings[i] << " (" << highestDegree << ")" << endl;
