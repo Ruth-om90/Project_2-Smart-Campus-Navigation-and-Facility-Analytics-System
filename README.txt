@@ -16,10 +16,11 @@ Project features
 
 1. Facility management – hash table
 
-The facility management section manages the facility data of the campus in
-a custom hash table. Separate chaining is used to resolve collisions in this
-case. Facilities can be looked up by ID. It also checks for duplicate and
-invalid IDs of facilities during the process.
+The facility management section manages campus facilities in a custom hash
+table keyed by normalized ID. Separate chaining resolves collisions. Users
+can list facilities, search by ID, exact name, or category, and view a
+category report. Invalid records and duplicate IDs are rejected; the first
+accepted record is retained.
 
 2. Campus navigation – graph and BFS
 
@@ -30,7 +31,7 @@ represent buildings and their neighboring locations.
 The features include:
 
 -loading buildings and connections from text files.
--drawing buildings and connections.
+-displaying buildings and connections in input order.
 -breadth first search and depth first search.
 -finding shortest path between buildings using BFS.
 -number of buildings, connections and reachability.
@@ -39,11 +40,10 @@ The features include:
 
 3. Department organization – tree
 
-The component department uses a tree to organize the department information.
-This section of the project was developed to demonstrate the use of a tree
-for hierarchical data management. The department tree has been implemented
-in this project and the functionality must be verified by the team before
-submission.
+The department hierarchy is stored as a general tree, so each department can
+have any number of children. The Final version supports insertion, search,
+hierarchy display, preorder, postorder, and level-order traversals, plus
+department count, leaf count, and height statistics.
 
 Technologies used:
 
@@ -80,6 +80,8 @@ Project_2-smart-campus-navigation-and-facility-analytics-system/
 
 | |-- FacilityHashTable.h
 
+| |-- FileLoader.h
+
 | |-- Menu.h
 
 |
@@ -93,6 +95,8 @@ Project_2-smart-campus-navigation-and-facility-analytics-system/
 | |-- Facility.cpp
 
 | |-- FacilityHashTable.cpp
+
+| |-- FileLoader.cpp
 
 | |-- Main.cpp
 
@@ -198,16 +202,60 @@ The program provides operations for:
 
 Enter 0 to exit the program.
 
-To compile the campus graph unit tests:
+Final implementation overview
 
-g++ -std=c++11 -Iinclude tests/CampusGraphTest.cpp src/CampusGraph.cpp -o campusGraphTest
+Facility hash table: FacilityHashTable uses separate chaining with an initial
+capacity of 101 buckets. Facility IDs are trimmed and converted to uppercase
+before validation, hashing, storage, and comparison. For each normalized ID
+character c, the hash is updated as h = (h * 31 + unsigned-char(c)) modulo
+the table capacity, starting with h = 0. The default capacity is 101. A
+collision is counted once when an accepted, nonduplicate
+ID is inserted into a bucket that is already nonempty. Duplicate or invalid
+records do not increase the collision count. Chaining grows dynamically, so
+the table does not impose a fixed maximum number of facilities. ID lookup uses
+the table; complete name and category searches scan accepted records in file
+order.
 
-Run the graph tests using:
+Facility category report: Categories are grouped without regard to case while
+preserving the spelling of the first accepted category. The report shows each
+category's count and percentage of all accepted facilities to one decimal
+place, followed by the total. The empty case reports zero without dividing by
+zero.
 
-./campusGraphTest
+Campus graph and BFS: CampusGraph stores building names in a vector and
+neighbor indices in an adjacency list. Every undirected connection is stored
+at both endpoints, while totals count each connection once. Neighbor order is
+preserved. BFS uses a queue, marks buildings visited when enqueued, and records
+distance from the start. Shortest path also uses BFS and predecessor tracking;
+neighbor insertion order resolves equal-length route ties. The connectivity
+report includes the highest-degree buildings, isolated buildings, and
+connected-component count.
+
+Department tree: DepartmentTree is a general tree whose nodes store a parent
+pointer and an insertion-ordered vector of children. It supports hierarchy
+display, preorder, postorder, and queue-based level-order traversal. Search
+reports the parent, direct-child count, and depth; statistics report total
+departments, leaves, and height. The destructor recursively releases nodes.
+
+File loading: Main.cpp selects data/ by default or accepts an optional data
+directory argument, then loads buildings, connections, facilities, and
+departments in that order. Each owning module validates its records and prints
+load warnings and summaries. FileLoader.h/.cpp provides shared path and text
+helpers; the current main and owning loaders perform their own path handling
+and parsing.
 
 The results of individual module tests and integrated program
 tests are documented in test_results.txt.
+
+The test programs can be built from the project root with:
+
+g++ -std=c++11 -Iinclude src/Facility.cpp src/FacilityHashTable.cpp tests/FacilityTests.cpp -o facilityTests
+g++ -std=c++11 -Iinclude src/CampusGraph.cpp tests/CampusGraphTest.cpp -o campusGraphTest
+g++ -std=c++11 -Iinclude src/DepartmentTree.cpp tests/department_test.cpp -o departmentTests
+g++ -std=c++11 -Iinclude src/CampusGraph.cpp src/DepartmentTree.cpp src/Facility.cpp src/FacilityHashTable.cpp src/Menu.cpp tests/MenuTests.cpp -o menuTests
+
+Run each executable from the project root so its relative test-data paths
+resolve correctly.
 
 Campus graph example
 
