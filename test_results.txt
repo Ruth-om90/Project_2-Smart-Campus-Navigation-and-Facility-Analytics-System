@@ -135,6 +135,126 @@ Janiya Maduagwu campus graph module checks
    Actual: The report identified Student Union with degree three Observatory as
    isolated and two connected components.
    Result: PASS
+
+4. Description: Shortest path from a building to itself
+   - Input: Library to Library.
+   - Expected: Library with zero connections.
+   - Actual: Library was displayed with zero connections.
+   - Result: PASS
+
+5. Description: Shortest path between disconnected buildings
+   - Input: Library to Observatory.
+   - Expected: A message stating that no path exists.
+   - Actual: No path exists between these buildings.
+   - Result: PASS
+
+6. Description: Unknown starting and destination buildings
+   - Input: Unknown Building to Library, then Library to
+     Unknown Building.
+   - Expected: Separate messages identifying the invalid
+     starting building and destination building.
+   - Actual: Both messages correctly identified the
+     invalid building.
+   - Result: PASS
+
+7. Description: Case-insensitive and whitespace handling
+   - Input: Shortest path from library to gYm and BFS from
+     Library with extra leading spaces.
+   - Expected: Correct shortest path and BFS results.
+   - Actual: The shortest path contained two connections,
+     and BFS reached six of seven buildings.
+   - Result: PASS
+
+8. Description: Custom building file validation
+   - Input: testdata/graph_validation/buildings.txt
+   - Expected: Seven accepted buildings and two rejected records.
+   - Actual: Seven buildings were accepted. The duplicate
+     building and incorrect field count were rejected with
+     line numbers and reasons.
+   - Result: PASS
+
+9. Description: Custom connection file validation
+   - Input: testdata/graph_validation/connections.txt
+   - Expected: Five accepted connections and eight rejected records.
+   - Actual: Five connections were accepted and eight were
+     rejected. Duplicate, reversed, self, unknown-building,
+     malformed, and empty-field connections were rejected.
+   - Result: PASS
+
+10. Description: Custom shortest-path tie-breaking
+    - Input: Find the shortest path from Library to Gym
+      using testdata/graph_validation.
+    - Expected: Library, Student Union, Gym with two connections.
+    - Actual: The expected path was displayed with two connections.
+    - Result: PASS
+
+11. Description: Custom connectivity report
+    - Input: Generate the connectivity report using
+      testdata/graph_validation.
+    - Expected: Seven buildings, five connections, four
+      buildings tied at degree two, Observatory isolated,
+      and three connected components.
+    - Actual: All totals, highest-degree buildings, isolated
+      buildings, and connected components matched expectations.
+    - Result: PASS
+
+12. Description: Missing data files
+    - Input: Run the program with the nonexistent directory argument.
+    - Expected: Report all four missing files and continue
+      to the menu.
+    - Actual: All four missing files were reported with zero
+      accepted and rejected records. The program continued
+      to the main menu.
+    - Result: PASS
+
+13. Description: Optional data directory
+    - Input: Run the program with data and
+      testdata/graph_validation as command-line arguments.
+    - Expected: Load records from the specified directory.
+    - Actual: Both directories were loaded successfully
+      with their corresponding record counts.
+    - Result: PASS
+
+14. Description: CRLF file formatting
+    - Input: Run the program using testdata/crlf.
+    - Expected: Seven buildings, six connections, ten
+      facilities, and seven departments accepted with no
+      rejected records.
+    - Actual: All four files loaded with the expected
+      counts and no rejected records.
+    - Result: PASS
+
+15. Description: Compilation on CELL
+    - Input: g++ -std=c++11 -Wall -Wextra -Iinclude src/*.cpp
+      -o /tmp/jem0609/smartCampus
+    - Expected: Successful compilation without errors or warnings.
+    - Actual: The integrated program compiled without
+      errors or warnings.
+    - Result: PASS
+
+16. Description: Memory management using Valgrind
+    - Input: Run the integrated program on CELL using Valgrind,
+      load the provided data files, and exit using option 0.
+    - Expected: All allocated memory is released and no memory
+      errors are reported.
+    - Actual: Valgrind reported 412 allocations and 412 frees.
+      Zero bytes remained allocated at exit. All heap blocks
+      were freed and zero memory errors were reported.
+    - Result: PASS
+17. Description: Empty data files
+    - Input: Run the program using testdata/empty with four
+      empty data files.
+    - Expected: All four files load with zero accepted and
+      rejected records. The program handles empty data
+      without crashing.
+    - Actual: All four files loaded with zero records.
+      The facility listing and category report displayed
+      zero facilities. Department statistics displayed
+      zero departments, zero leaves, and a height of N/A.
+      The connectivity report displayed zero buildings,
+      zero connections, and zero connected components.
+      The program exited successfully using option 0.
+    - Result: PASS
 -----------------------------------------------------------------------------------------------------------------
 Michaela Bosmans department tree module checks
 

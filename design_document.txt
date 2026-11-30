@@ -31,25 +31,50 @@ facilities and a total of zero when no facilities are loaded.
 --------------------------------------------------------------------------------------------------------------------------------
 Janiya Maduagwu - Campus graph and navigation
 
-CampusGraph is an undirected adjacency list that stores the buildings on
-the campus as well as their connections. Buildings are represented by 
-their names, while the neighboring buildings are represented as a list 
-of connected building indices. The building names are checked to prevent 
-duplicate entries and to allow searches regardless of capitalization and
-surrounding spaces.
+CampusGraph uses an undirected adjacency list to represent campus
+buildings and their connections. Building names are stored in a
+vector, and each building has a vector of neighboring building
+indices. Each connection is stored in both directions but counted
+only once in the total connection count.
 
-CampusGraph uses Breadth-First Search (BFS) and Depth-First Search (DFS) 
-to explore campus connections. BFS is also used to find the shortest path 
-between two buildings by keeping track of the previous building in the 
-search. Since the graph is unweighted, the shortest path is defined by the
-fewest number of connections.
+Building names are trimmed and compared without regard to
+capitalization. The loaders ignore blank lines and comments.
 
-Campus connections are loaded from text files with information on the
-buildings and their connections. The graph also calculates the total
-number of buildings and connections in the graph, the degree of each 
-building and the number of connected components. A connectivity report 
-lists the buildings with the highest degree and the isolated buildings
-(i.e. buildings with no connections).
+The graph loaders reject:
+- Duplicate buildings
+- Incorrect field counts
+- Unknown building references
+- Empty connection fields
+- Self connections
+- Duplicate and reversed connections
+
+Each rejected record is reported with its filename, line number,
+and reason.
+
+Breadth-First Search (BFS) uses a queue and visited tracking to
+find reachable buildings and their distances. Buildings are marked
+as visited when added to the queue to prevent repeated visits.
+Depth-First Search (DFS) is also available for graph exploration.
+
+The shortest-path operation uses BFS and stores the previous
+building for each visited building. The path is reconstructed
+using these previous building indices. Since the graph is
+unweighted, the shortest path is based on the fewest connections.
+When multiple shortest paths exist, the order of neighboring
+buildings determines which path is returned.
+
+The connectivity report displays:
+- Total number of buildings
+- Total number of connections
+- All buildings tied for the highest degree
+- Isolated buildings
+- Number of connected components
+
+Main.cpp loads the buildings, connections, facilities, and
+departments in that order. The default data directory is data/,
+but a different directory can be supplied as a command-line
+argument. Missing files are reported without terminating
+the program.
 
 --------------------------------------------------------------------------------------------------------------------------------
 Michaela Bosmans - Department tree and traversals

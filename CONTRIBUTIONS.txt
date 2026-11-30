@@ -26,21 +26,27 @@ Owned modules: Facility records and custom hash table
 - Verified loading against data: 10 facilities accepted,
   0 rejected.
 
-Member B: [Janiya Maduagwu] (GitHub: jem0609)
-Owned modules: Campus graph and BFS
-- Responsible for include/CampusGraph.h and src/CampusGraph.cpp:
-campus graph structure, building connections, and graph operations.
-- Implementing an undirected graph using an adjacency list to store buildings and their neighboring connections.
-- Responsible for displaying the campus graph, total buildings,
-total connections, and the degree of each building.
-- Implementing Breadth-First Search (BFS) using a queue and visited
-tracking to identify reachable buildings and their distances.
-- Responsible for handling unknown buildings, isolated buildings,
-and disconnected sections of the campus graph.
-- Will test graph functionality using the provided campus data
-and additional test cases.
-- Will document the graph representation in design_document.txt
-and record graph and BFS tests in test_results.txt.
+Member B: [Janiya Maduagwu] (GitHub: janiyam)
+Owned modules: Campus graph, navigation, and main program
+- Implemented include/CampusGraph.h and src/CampusGraph.cpp
+  using an undirected adjacency list.
+- Implemented building and connection loading, duplicate
+  prevention, and case-insensitive building searches.
+- Implemented graph display, building degrees, BFS, and DFS.
+- Implemented shortest-path calculations using BFS and
+  parent tracking.
+- Implemented the connectivity report, including highest-degree
+  buildings, isolated buildings, and connected components.
+- Updated Main.cpp to integrate the project modules, support
+  an optional data directory, and continue running when
+  data files are missing.
+- Added file validation, accepted and rejected record counts,
+  and rejection messages with filenames and line numbers.
+- Created custom test data for duplicate records, invalid
+  connections, tied shortest paths, whitespace, and CRLF formatting.
+- Tested the integrated program on CELL and resolved compiler warnings.
+- Updated the campus graph sections of design_document.txt
+  and test_results.txt.
 
 Member C: Michaela Bosmans (GitHub: Michaela1414)
 Owned modules: Department tree and traversals
@@ -59,9 +65,7 @@ Owned modules: Department tree and traversals
 - Used a sample university hierarchy containing seven departments to verify the expected structure, including four leaf departments and a tree height of two.
 
 Shared work:
-- Added include/FileLoader.h and src/FileLoader.cpp for shared data-directory
-  resolution, file paths, missing-file reporting, whitespace trimming,
-  blank/comment-line detection, and pipe-separated field splitting.
-- Wrote README.txt.
-- Integrated the main program with the menu and project modules.
-- Performed final project testing.
+- Maintained the GitHub repository and project documentation.
+- Integrated the facility, campus graph, and department tree modules.
+- Connected the project modules to the menu and main program.
+- Collaborated on testing, debugging, and preparing the Final submission.

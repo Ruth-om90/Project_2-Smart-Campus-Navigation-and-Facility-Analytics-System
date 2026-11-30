@@ -6,7 +6,7 @@ Smart campus navigation and facility analytics system is a C++ software
 that helps organize the campus data and provides insight into the relationship
 between the different buildings and facilities. Our group has divided the
 project into three main sections; facility management, campus navigation and
-department organization. Each section uses a different data structure to 
+department organization. Each section uses a different data structure to
 manage information in an efficient manner. The purpose of this project is to
 implement the data structures and algorithms covered in class in a real-world
 application in the campus environment and to learn how to collaborate on a
@@ -18,13 +18,13 @@ Project features
 
 The facility management section manages the facility data of the campus in
 a custom hash table. Separate chaining is used to resolve collisions in this
-case. Facilities can be looked up by ID. It also checks for duplicate and 
+case. Facilities can be looked up by ID. It also checks for duplicate and
 invalid IDs of facilities during the process.
 
 2. Campus navigation – graph and BFS
 
-The campus navigation section models the buildings and their connections as 
-an undirected and unweighted graph. The graph uses an adjacency list to 
+The campus navigation section models the buildings and their connections as
+an undirected and unweighted graph. The graph uses an adjacency list to
 represent buildings and their neighboring locations.
 
 The features include:
@@ -41,8 +41,8 @@ The features include:
 
 The component department uses a tree to organize the department information.
 This section of the project was developed to demonstrate the use of a tree
-for hierarchical data management. The department tree has been implemented 
-in this project and the functionality must be verified by the team before 
+for hierarchical data management. The department tree has been implemented
+in this project and the functionality must be verified by the team before
 submission.
 
 Technologies used:
@@ -124,6 +124,15 @@ Project_2-smart-campus-navigation-and-facility-analytics-system/
 
 |
 
+|-- testdata/
+
+|   |-- graph_validation/
+
+|   |-- crlf/
+|   |-- empty/
+
+|
+
 |-- README.txt
 
 |-- CONTRIBUTIONS.txt
@@ -137,36 +146,75 @@ the repository.)
 
 How to compile and run
 
-Smart campus navigation and facility analytics system is written in C++ 
-programming language and developed under the gnu C++ compiler (g++).
+The Smart Campus Navigation and Facility Analytics System is
+written in C++ and uses the GNU C++ compiler (g++).
 
-To compile the project, you should enter the unt cell server console and
-navigate to the main directory of the project that contains src, include 
-and data directories. The system consists of several modules; facilities 
-manager, campus navigation module, and departments arrangement. These
-modules are supposed to interact through main program. System uses provided 
-text files to read information about the campus. Functionality of the 
-system allows user to manage facility records, analyze relationships
-between buildings, calculate shortest paths and department analysis.
+To compile and run the program, log into the UNT CELL server
+and navigate to the main project directory containing the
+src/, include/, and data/ folders.
 
-Also there are separate testing programs for testing program functionality.
-For example, to compile and run campus graph tests use:
+Compile the full program using:
 
-g++ -std=c++11 -iinclude tests/CampusGraphTest.cpp src/CampusGraph.cpp -o campusGraphTest
+g++ -std=c++11 -Wall -Wextra -Iinclude src/*.cpp -o smartCampus
 
-Run the test program using:
+Run the program using:
+
+./smartCampus
+
+The program loads the following files from data/ by default:
+
+- buildings.txt
+- connections.txt
+- facilities.txt
+- departments.txt
+
+An optional data directory can be supplied when running the program:
+
+./smartCampus data
+
+To run the program using custom test data:
+
+./smartCampus testdata/graph_validation
+
+./smartCampus testdata/crlf
+
+./smartCampus testdata/empty
+
+Missing data files are reported, but the program continues
+running with the available records.
+
+The program provides operations for:
+
+- Facility listing and ID lookup
+- Facility name and category searches
+- Campus graph display and building degrees
+- Breadth-First Search (BFS)
+- Shortest-path calculations
+- Department insertion and search
+- Department hierarchy and tree traversals
+- Department statistics
+- Facility category reports
+- Campus connectivity reports
+
+Enter 0 to exit the program.
+
+To compile the campus graph unit tests:
+
+g++ -std=c++11 -Iinclude tests/CampusGraphTest.cpp src/CampusGraph.cpp -o campusGraphTest
+
+Run the graph tests using:
 
 ./campusGraphTest
 
-Step 6 of the compile process must be carried out utilizing the full 
-program build command that has been validated by the group.
+The results of individual module tests and integrated program
+tests are documented in test_results.txt.
 
 Campus graph example
 
 In the campus graph given above, we have seven buildings connected by six
-one-way connections.
+undirected connections.
 
-For BFS starting from the library, BFS algorithm recognizes six accessible 
+For BFS starting from the library, BFS algorithm recognizes six accessible
 buildings. The observatory building is not accessible because there are no
 connections from the observatory building to other buildings.
 
@@ -231,24 +279,24 @@ Team contributions
 
 Ruth Omoyi – facility management
 
-Overseeing the development of facility records and hash table. Her 
+Overseeing the development of facility records and hash table. Her
 tasks include validation of facility ID, polynomial hash function,
 separate chaining, handling of collisions, and testing of facility methods.
 
 Janiya Maduagwu – campus navigation
 
 Responsible for designing and implementing functionality related to
-the graph of the campus and its navigation. This covers the adjacency 
-list representation of graphs, traversal algorithms BFS and DFS, 
+the graph of the campus and its navigation. This covers the adjacency
+list representation of graphs, traversal algorithms BFS and DFS,
 shortest paths finding, graph measures, connectedness check and testing.
 
 Michaela Bosmans – department organization
 
-Assigned the task of designing the tree structure for the departments 
-section in order to aid in the organization of department information 
+Assigned the task of designing the tree structure for the departments
+section in order to aid in the organization of department information
 withinthe campus. Assigned the duty of designing the tree, writing the
-insertionalgorithm for adding department information to the tree, 
-searching algorithm for locating specific department, and traversal of 
+insertionalgorithm for adding department information to the tree,
+searching algorithm for locating specific department, and traversal of
 the tree in order to display department information.
 
 Conclusion
@@ -258,5 +306,5 @@ use of several data structures for different purposes within one project.
 Hash table is employed for managing records of facilities, the graph for
 navigation within the campus, while the tree is used for handling information
 related to departments. This project helped us as a team gain experience
-in division of programming tasks, testing each component independently, 
+in division of programming tasks, testing each component independently,
 and usage of GitHub for managing changes in the repository.
