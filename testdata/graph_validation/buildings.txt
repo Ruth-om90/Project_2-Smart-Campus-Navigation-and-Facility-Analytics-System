@@ -1,0 +1,12 @@
+# Building validation test
+
+Library
+Student Union
+Science Building
+Gym
+Observatory
+library
+Invalid|Building
+   Research Center   
+   # Comment with leading spaces
+Building #2

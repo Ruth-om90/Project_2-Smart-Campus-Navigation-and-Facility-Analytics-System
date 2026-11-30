@@ -1,0 +1,16 @@
+# Connection validation test
+
+Library|Student Union
+Library|Science Building
+Student Union|Gym
+Science Building|Gym
+Library|Student Union
+Student Union|Library
+Library|Library
+Library|Unknown Building
+Library
+Library|Gym|Observatory
+Library|
+|Gym
+   Research Center | Building #2   
+   # Comment with leading spaces

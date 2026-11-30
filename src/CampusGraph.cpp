@@ -11,6 +11,18 @@
 
 using namespace std;
 
+static string trimGraphText(const string& text) {
+    size_t start = text.find_first_not_of(" \t\r\n");
+
+    if (start == string::npos) {
+        return "";
+    }
+
+    size_t end = text.find_last_not_of(" \t\r\n");
+
+    return text.substr(start, end - start + 1);
+}
+
 CampusGraph::CampusGraph() {
 }
 
@@ -182,7 +194,7 @@ int CampusGraph::getBuildingCount() const {
 int CampusGraph::getConnectionCount() const {
     int total = 0;
 
-    for (int i = 0; i < adjacencyList.size(); i++) {
+    for (size_t i = 0; i < adjacencyList.size(); i++) {
         total += adjacencyList[i].size();
     }
 
@@ -192,60 +204,127 @@ int CampusGraph::getConnectionCount() const {
 void CampusGraph::displayDegrees() const {
     cout << "\nBuilding Degrees:\n";
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         cout << buildings[i] << ": "
              << adjacencyList[i].size() << endl;
     }
 }
 
+
 bool CampusGraph::loadBuildings(const string& filename) {
     ifstream file(filename);
 
+    int accepted = 0;
+    int rejected = 0;
+    int lineNumber = 0;
+
     if (!file.is_open()) {
         cout << "Could not open " << filename << endl;
+        cout << filename << ": 0 accepted, 0 rejected" << endl;
         return false;
     }
 
     string name;
 
     while (getline(file, name)) {
+        lineNumber++;
+        name = trimGraphText(name);
+
         if (name.empty() || name[0] == '#') {
             continue;
         }
 
-        addBuilding(name);
+        string reason;
+
+        if (name.find('|') != string::npos) {
+            reason = "Incorrect number of fields";
+        } else if (findBuilding(name) != -1) {
+            reason = "Duplicate building";
+        } else {
+            addBuilding(name);
+            accepted++;
+        }
+
+        if (!reason.empty()) {
+            rejected++;
+            cout << filename << " line " << lineNumber
+                 << ": " << reason << endl;
+        }
     }
 
     file.close();
+
+    cout << filename << ": " << accepted << " accepted, "
+         << rejected << " rejected" << endl;
+
     return true;
 }
+
 
 bool CampusGraph::loadConnections(const string& filename) {
     ifstream file(filename);
 
+    int accepted = 0;
+    int rejected = 0;
+    int lineNumber = 0;
+
     if (!file.is_open()) {
         cout << "Could not open " << filename << endl;
+        cout << filename << ": 0 accepted, 0 rejected" << endl;
         return false;
     }
 
     string line;
 
     while (getline(file, line)) {
+        lineNumber++;
+        line = trimGraphText(line);
+
         if (line.empty() || line[0] == '#') {
             continue;
         }
 
-        stringstream ss(line);
-        string buildingA;
-        string buildingB;
+        string reason;
+        size_t separator = line.find('|');
 
-        getline(ss, buildingA, '|');
-        getline(ss, buildingB);
+        if (separator == string::npos ||
+            line.find('|', separator + 1) != string::npos) {
+            reason = "Incorrect number of fields";
+        } else {
+            string buildingA = trimGraphText(line.substr(0, separator));
+            string buildingB = trimGraphText(line.substr(separator + 1));
 
-        addConnection(buildingA, buildingB);
+            int a = findBuilding(buildingA);
+            int b = findBuilding(buildingB);
+
+            if (buildingA.empty() || buildingB.empty()) {
+                reason = "Empty building name";
+            } else if (a == -1 || b == -1) {
+                reason = "Unknown building";
+            } else if (a == b) {
+                reason = "Self connection";
+            } else if (find(adjacencyList[a].begin(),
+                            adjacencyList[a].end(), b)
+                            != adjacencyList[a].end()) {
+                reason = "Duplicate connection";
+            } else {
+                addConnection(buildingA, buildingB);
+                accepted++;
+            }
+        }
+
+        if (!reason.empty()) {
+            rejected++;
+            cout << filename << " line " << lineNumber
+                 << ": " << reason << endl;
+        }
     }
 
     file.close();
+
+    cout << filename << ": " << accepted << " accepted, "
+         << rejected << " rejected" << endl;
+
     return true;
 }
 
@@ -253,8 +332,13 @@ void CampusGraph::shortestPath(const string& start, const string& destination) c
     int startIndex = findBuilding(start);
     int destinationIndex = findBuilding(destination);
 
-    if (startIndex == -1 || destinationIndex == -1) {
-        cout << "Building not found." << endl;
+    if (startIndex == -1) {
+        cout << "Starting building not found: " << start << endl;
+        return;
+    }
+
+    if (destinationIndex == -1) {
+        cout << "Destination building not found: " << destination << endl;
         return;
     }
 
@@ -319,9 +403,9 @@ void CampusGraph::connectivityReport() const {
     cout << "Total Buildings: " << getBuildingCount() << endl;
     cout << "Total Connections: " << getConnectionCount() << endl;
 
-    int highestDegree = 0;
+    size_t highestDegree = 0;
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         if (adjacencyList[i].size() > highestDegree) {
             highestDegree = adjacencyList[i].size();
         }
@@ -329,7 +413,7 @@ void CampusGraph::connectivityReport() const {
 
     cout << "\nHighest Degree Buildings:\n";
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         if (adjacencyList[i].size() == highestDegree) {
             cout << buildings[i] << " (" << highestDegree << ")" << endl;
         }
@@ -339,7 +423,7 @@ void CampusGraph::connectivityReport() const {
 
     bool foundIsolated = false;
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         if (adjacencyList[i].empty()) {
             cout << buildings[i] << endl;
             foundIsolated = true;
@@ -353,7 +437,7 @@ void CampusGraph::connectivityReport() const {
     vector<bool> visited(buildings.size(), false);
     int components = 0;
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         if (!visited[i]) {
             components++;
 
