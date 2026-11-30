@@ -289,3 +289,15 @@ Michaela Bosmans department tree module checks
    Expected: Find and display the stored department name "Computer Science".
    Actual: The search found and displayed "Computer Science".
    Result: PASS
+
+5. Description: Verify that searching for a department that does not exist returns a null pointer.
+Input: Search for "department does not exist".
+Expected: The search returns nullptr because the department is not present in the tree
+Actual: The search returned nullputr
+Result: PASS
+
+6. Description: Verify that duplicate department names are rejected.
+Input: Attempt to add "Computer Science" when that department already exists in the tree.
+Expected: The duplicate department is rejected, and the existing tree remains unchanged.
+Actual: The implementation rejects the duplicate department and returns false. This test has not been independently executed.
+Result: NOT RUN
