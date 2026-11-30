@@ -69,3 +69,14 @@ The tree displays the hierarchy with indentation and supports preorder,
 postorder, and level-order traversals. It also reports the department
 count, leaf count, and tree height. Nodes are deleted recursively when
 the tree is destroyed, and copying is disabled to protect node ownership.
+
+The DepartmentTree module supports the following operations:
+
+- Displaying the department hierarchy using indentation to represent parent-child relationships.
+- Preorder traversal, visiting each parent before its children.
+- Postorder traversal, visiting children before their parent.
+- Level-order traversal, visiting departments one level at a time.
+- Searching for departments using case-insensitive name comparisons.
+- Reporting department statistics, including total department count, leaf count, and tree height.
+
+DepartmentTree manages dynamically allocated department nodes and recursively deletes the tree when the object is destroyed. Copy construction and copy assignment are disabled to prevent accidental copying of node pointers and protect ownership of dynamically allocated memory.
